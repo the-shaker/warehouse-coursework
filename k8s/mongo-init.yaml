@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mongo-init
+spec:
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: mongo:8.0
+          command: ["mongosh"]
+          args:
+            - "mongodb://mongo-0.mongo.wms.svc.cluster.local:27017/?directConnection=true"
+            - "--quiet"
+            - "--file"
+            - "/scripts/init-replica.js"
+          env:
+            - name: REPLICA_HOST
+              value: mongo-0.mongo.wms.svc.cluster.local:27017
+          volumeMounts:
+            - mountPath: /scripts
+              name: script
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: mongo-init-script

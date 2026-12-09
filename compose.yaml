@@ -1,0 +1,68 @@
+name: warehouse-coursework
+
+x-health: &health
+  interval: 3s
+  timeout: 2s
+  retries: 20
+
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      <<: *health
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)"]
+  mongo-init:
+    image: mongo:8.0
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      REPLICA_HOST: mongo:27017
+    volumes:
+      - ./scripts/init-replica.js:/scripts/init-replica.js:ro
+    entrypoint: ["mongosh", "mongodb://mongo:27017/?directConnection=true", "--quiet", "--file", "/scripts/init-replica.js"]
+  inventory:
+    build:
+      context: .
+      target: inventory
+      network: ${WMS_BUILD_NETWORK:-default}
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/readyz').then(r=>process.exit(r.ok?0:1))"]
+  fulfillment:
+    build:
+      context: .
+      target: fulfillment
+      network: ${WMS_BUILD_NETWORK:-default}
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+      inventory:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8082/readyz').then(r=>process.exit(r.ok?0:1))"]
+  gateway:
+    build:
+      context: .
+      target: gateway
+      network: ${WMS_BUILD_NETWORK:-default}
+    depends_on:
+      inventory:
+        condition: service_healthy
+      fulfillment:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WMS_PORT:-8080}:8080"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/readyz').then(r=>process.exit(r.ok?0:1))"]
+
+volumes:
+  mongo-data:

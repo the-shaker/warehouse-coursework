@@ -1,0 +1,116 @@
+enum OrderStatus {
+  NEW
+  RESERVED
+  PICKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderAction {
+  RESERVE
+  PICK
+  CANCEL
+  DISPATCH
+  DELIVER
+}
+
+enum StockOperationType {
+  RECEIVE
+  RESERVE
+  RELEASE
+  CONSUME
+}
+
+type StockItem {
+  sku: String!
+  name: String!
+  onHand: Int!
+  reserved: Int!
+  available: Int!
+}
+
+type OrderLine {
+  sku: String!
+  quantity: Int!
+}
+
+type StockMovement {
+  operationId: ID!
+  orderId: ID
+  type: StockOperationType!
+  lines: [OrderLine!]!
+  at: String!
+}
+
+type Shipment {
+  trackingNumber: String!
+  carrier: String!
+  dispatchedAt: String!
+  deliveredAt: String
+}
+
+type PendingAction {
+  action: OrderAction!
+  operationId: ID!
+}
+
+type OrderTransition {
+  action: OrderAction!
+  from: OrderStatus!
+  to: OrderStatus!
+  operationId: ID
+  errorCode: String
+  at: String!
+}
+
+type Order {
+  id: ID!
+  externalNumber: String!
+  status: OrderStatus!
+  lines: [OrderLine!]!
+  pendingAction: PendingAction
+  shipment: Shipment
+  history: [OrderTransition!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input ProductInput {
+  sku: String!
+  name: String!
+}
+
+input ReceiptInput {
+  operationId: ID!
+  sku: String!
+  quantity: Int!
+}
+
+input OrderLineInput {
+  sku: String!
+  quantity: Int!
+}
+
+input OrderInput {
+  externalNumber: String!
+  lines: [OrderLineInput!]!
+}
+
+type Query {
+  stock(first: Int = 25, offset: Int = 0, search: String): [StockItem!]!
+  stockMovements(sku: String!, first: Int = 25, offset: Int = 0): [StockMovement!]!
+  orders(statuses: [OrderStatus!], first: Int = 25, offset: Int = 0): [Order!]!
+  order(id: ID!): Order!
+}
+
+type Mutation {
+  createProduct(input: ProductInput!): StockItem!
+  receiveStock(input: ReceiptInput!): StockMovement!
+  createOrder(input: OrderInput!): Order!
+  reserveOrder(orderId: ID!): Order!
+  pickOrder(orderId: ID!): Order!
+  cancelOrder(orderId: ID!): Order!
+  dispatchOrder(orderId: ID!): Order!
+  deliverOrder(orderId: ID!): Order!
+}

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--accent);
+  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: #f9f7f4;
+  --foreground: #271d19;
+  --card: #fff;
+  --primary: #bf430d;
+  --primary-foreground: #fff;
+  --secondary: #ffeadb;
+  --secondary-foreground: #8e330e;
+  --muted: #f5f1ed;
+  --muted-foreground: #6c5e55;
+  --accent: #fff1e6;
+  --accent-foreground: #8e330e;
+  --destructive: #ab2b22;
+  --border: #e8dfd7;
+  --input: #e1d7ce;
+  --ring: #dd6b32;
+  --sidebar: #fffdfa;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply min-w-80 bg-background text-foreground antialiased;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

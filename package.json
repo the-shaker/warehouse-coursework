@@ -1,0 +1,29 @@
+{
+  "name": "warehouse-coursework",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "workspaces": ["web"],
+  "scripts": {
+    "build:server": "tsc -p tsconfig.json && cp src/gateway/schema.graphql dist/gateway/schema.graphql",
+    "build": "npm run build:server && npm run build -w web",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w web",
+    "test": "vitest run",
+    "test:integration": "node scripts/integration.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "graphql": "^16.11.0",
+    "graphql-http": "^1.22.0",
+    "mongodb": "^7.0.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}
